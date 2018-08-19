@@ -1,0 +1,55 @@
+[submodule "libs/AndroidLogcatStdouts"]
+  path = libs/AndroidLogcatStdouts
+  url = git@github.com:NFeoTools/AndroidLogcatStdouts.git
+
+[submodule "libs/LibCMaker"]
+  path = libs/LibCMaker
+  url = git@github.com:LibCMaker/LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/Dawn_LibCMaker"]
+  path = libs/LibCMaker_Libs/Dawn_LibCMaker
+  url = git@github.com:LibCMaker/Dawn_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/GoogleTest_LibCMaker"]
+  path = libs/LibCMaker_Libs/GoogleTest_LibCMaker
+  url = git@github.com:LibCMaker/GoogleTest_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/ICU_LibCMaker"]
+  path = libs/LibCMaker_Libs/ICU_LibCMaker
+  url = git@github.com:LibCMaker/ICU_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/POCO_LibCMaker"]
+  path = libs/LibCMaker_Libs/POCO_LibCMaker
+  url = git@github.com:LibCMaker/POCO_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/RmlUi_LibCMaker"]
+  path = libs/LibCMaker_Libs/RmlUi_LibCMaker
+  url = git@github.com:LibCMaker/RmlUi_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/SDL3_LibCMaker"]
+  path = libs/LibCMaker_Libs/SDL3_LibCMaker
+  url = git@github.com:LibCMaker/SDL3_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/SQLiteCpp_LibCMaker"]
+  path = libs/LibCMaker_Libs/SQLiteCpp_LibCMaker
+  url = git@github.com:LibCMaker/SQLiteCpp_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/Skia_LibCMaker"]
+  path = libs/LibCMaker_Libs/Skia_LibCMaker
+  url = git@github.com:LibCMaker/Skia_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/fmt_LibCMaker"]
+  path = libs/LibCMaker_Libs/fmt_LibCMaker
+  url = git@github.com:LibCMaker/fmt_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/ghc_filesystem_LibCMaker"]
+  path = libs/LibCMaker_Libs/ghc_filesystem_LibCMaker
+  url = git@github.com:LibCMaker/ghc_filesystem_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/litehtml_LibCMaker"]
+  path = libs/LibCMaker_Libs/litehtml_LibCMaker
+  url = git@github.com:LibCMaker/litehtml_LibCMaker.git
+
+[submodule "libs/LibCMaker_Libs/spdlog_LibCMaker"]
+  path = libs/LibCMaker_Libs/spdlog_LibCMaker
+  url = git@github.com:LibCMaker/spdlog_LibCMaker.git

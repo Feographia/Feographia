@@ -107,9 +107,9 @@ macro(fg__find_libraries)
   list(APPEND CMAKE_PREFIX_PATH ${LibCMaker_LIB_DIR}/litehtml_LibCMaker/cmake)
   find_package(litehtml REQUIRED CONFIG)
 
-  # For the convenience of development.
-  # if(FALSE)
-  if(TRUE)
+  # For the convenience of development, for install all deps libraries.
+  if(FALSE)
+  # if(TRUE)
     add_subdirectory(${PROJECT_SOURCE_DIR}/src/dummy)
     return()
   endif()

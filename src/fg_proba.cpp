@@ -30,71 +30,174 @@
 #include "include/core/SkPaint.h"
 #include "include/core/SkSurface.h"
 
-struct AppState
+#include <expected>
+#include <memory>
+
+enum class Fg_AppError
 {
-  SDL_Window* sdlWindow = nullptr;
-  SDL_Renderer* sdlRenderer = nullptr;
-
-  SDL_Surface* sdlSurface = nullptr;
-  sk_sp<SkSurface> skSurface = nullptr;
-
-  SDL_Texture* sdlTexture = nullptr;
-
-  int width = 800;
-  int height = 600;
+  ERROR_SDL_CreateWindowAndRenderer,
+  ERROR_SDL_CreateSurface,
+  ERROR_SDL_CreateTexture,
+  ERROR_SkSurfaces_WrapPixels,
 };
 
-SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
+class Fg_AppState
+{
+  struct Pk
+  {
+    explicit Pk() = default;
+  };
+
+  const char* m_title;
+  int m_width = 800;
+  int m_height = 600;
+
+  std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_sdlWindow {
+      nullptr, &SDL_DestroyWindow};
+  std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> m_sdlRenderer {
+      nullptr, &SDL_DestroyRenderer};
+  std::unique_ptr<SDL_Surface, decltype(&SDL_DestroySurface)> m_sdlSurface {
+      nullptr, &SDL_DestroySurface};
+  std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> m_sdlTexture {
+      nullptr, &SDL_DestroyTexture};
+
+  sk_sp<SkSurface> m_skSurface;
+
+public:
+  Fg_AppState(Pk, const char* title, int width, int height);
+
+  static std::expected<Fg_AppState*, Fg_AppError> create(
+      const char* title, int width, int height);
+
+  int width();
+  int height();
+
+  SkCanvas* getCanvas();
+  void drawSurface();
+};
+
+// Idea: передавать сырой указатель на SDL_AppState_Handle, чтобы сохранить uniq_ptr и Deleter.
+// struct SDL_AppState_Handle
+// {
+//   std::unique_ptr<Fg_AppState, Deleter> ptr;
+// };
+// typedef struct SDL_AppState_Handle SDL_AppState_Handle;
+
+Fg_AppState::Fg_AppState(Pk, const char* title, int width, int height)
+    : m_title {title}
+    , m_width {width}
+    , m_height {height}
+{
+}
+
+std::expected<Fg_AppState*, Fg_AppError>
+Fg_AppState::create(const char* title, int width = 800, int height = 600)
+{
+  using enum Fg_AppError;
+
+  auto appState = std::make_unique<Fg_AppState>(Pk {}, title, width, height);
+
+  if(!SDL_CreateWindowAndRenderer(
+         appState->m_title, appState->m_width, appState->m_height,
+         SDL_WINDOW_RESIZABLE, std::out_ptr(appState->m_sdlWindow),
+         std::out_ptr(appState->m_sdlRenderer)))
+    return std::unexpected(ERROR_SDL_CreateWindowAndRenderer);
+
+  appState->m_sdlSurface.reset(SDL_CreateSurface(
+      appState->m_width, appState->m_height, SDL_PIXELFORMAT_RGBA32));
+  if(!appState->m_sdlSurface)
+    return std::unexpected(ERROR_SDL_CreateSurface);
+
+  appState->m_sdlTexture.reset(SDL_CreateTexture(
+      appState->m_sdlRenderer.get(), SDL_PIXELFORMAT_RGBA32,
+      SDL_TEXTUREACCESS_STREAMING, appState->m_width, appState->m_height));
+  if(!appState->m_sdlTexture)
+    return std::unexpected(ERROR_SDL_CreateTexture);
+
+  SkImageInfo skImageInfo = SkImageInfo::Make(
+      appState->m_width, appState->m_height, kRGBA_8888_SkColorType,
+      kPremul_SkAlphaType);
+  appState->m_skSurface = SkSurfaces::WrapPixels(
+      skImageInfo, appState->m_sdlSurface->pixels,
+      appState->m_sdlSurface->pitch);
+  if(!appState->m_skSurface)
+    return std::unexpected(ERROR_SkSurfaces_WrapPixels);
+
+  return appState.release();
+}
+
+int
+Fg_AppState::width()
+{
+  return m_width;
+}
+
+int
+Fg_AppState::height()
+{
+  return m_height;
+}
+
+SkCanvas*
+Fg_AppState::getCanvas()
+{
+  // TODO: assert(m_skSurface);
+  return m_skSurface->getCanvas();
+}
+
+void
+Fg_AppState::drawSurface()
+{
+  SDL_UpdateTexture(
+      m_sdlTexture.get(), nullptr, m_sdlSurface->pixels, m_sdlSurface->pitch);
+
+  SDL_RenderClear(m_sdlRenderer.get());
+  SDL_RenderTexture(m_sdlRenderer.get(), m_sdlTexture.get(), nullptr, nullptr);
+  SDL_RenderPresent(m_sdlRenderer.get());
+}
+
+SDL_AppResult
+SDL_AppInit(void** appstate, int argc, char* argv[])
 {
   if(!SDL_Init(SDL_INIT_VIDEO)) {
     SDL_Log("SDL3 initialization error: %s", SDL_GetError());
     return SDL_APP_FAILURE;
   }
 
-  AppState* appSt = new AppState();
-  *appstate = appSt;
+  std::expected<Fg_AppState*, Fg_AppError> appSt =
+      Fg_AppState::create("Feographia");
 
-  if(!SDL_CreateWindowAndRenderer(
-         "Feographia", appSt->width, appSt->height, SDL_WINDOW_RESIZABLE,
-         &appSt->sdlWindow, &appSt->sdlRenderer)) {
-    SDL_Log("Error creating window/renderer: %s", SDL_GetError());
-    return SDL_APP_FAILURE;
-  }
+  if(appSt)
+    *appstate = *appSt;
+  else {
+    using enum Fg_AppError;
 
-  appSt->sdlSurface =
-      SDL_CreateSurface(appSt->width, appSt->height, SDL_PIXELFORMAT_RGBA32);
-  if(!appSt->sdlSurface) {
-    SDL_Log("Failed to allocate memory for the SDL_Surface canvas");
-    return SDL_APP_FAILURE;
-  }
+    *appstate = nullptr;
 
-  SkImageInfo skImageInfo = SkImageInfo::Make(
-      appSt->width, appSt->height, kRGBA_8888_SkColorType, kPremul_SkAlphaType);
-  appSt->skSurface = SkSurfaces::WrapPixels(
-      skImageInfo, appSt->sdlSurface->pixels, appSt->sdlSurface->pitch);
-  if(!appSt->skSurface) {
-    SDL_Log("Failed to initialize Skia Surface");
-    return SDL_APP_FAILURE;
-  }
+    if(appSt.error() == ERROR_SDL_CreateWindowAndRenderer)
+      SDL_Log("Error creating window/renderer: %s", SDL_GetError());
+    else if(appSt.error() == ERROR_SDL_CreateSurface)
+      SDL_Log("Failed to allocate memory for the SDL_Surface canvas");
+    else if(appSt.error() == ERROR_SDL_CreateTexture)
+      SDL_Log("Error creating GPU texture: %s", SDL_GetError());
+    else if(appSt.error() == ERROR_SkSurfaces_WrapPixels)
+      SDL_Log("Failed to initialize Skia Surface");
+    else
+      SDL_Log("Error is unknown");
 
-  appSt->sdlTexture = SDL_CreateTexture(
-      appSt->sdlRenderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING,
-      appSt->width, appSt->height);
-  if(!appSt->sdlTexture) {
-    SDL_Log("Error creating GPU texture: %s", SDL_GetError());
     return SDL_APP_FAILURE;
   }
 
   return SDL_APP_CONTINUE;
 }
 
-SDL_AppResult SDL_AppIterate(void* appstate)
+SDL_AppResult
+SDL_AppIterate(void* appstate)
 {
-  if(!appstate) {
+  if(!appstate)
     return SDL_APP_FAILURE;
-  }
 
-  AppState* appSt = (AppState*) appstate;
+  Fg_AppState* appSt = reinterpret_cast<Fg_AppState*>(appstate);
 
   float time = SDL_GetTicks() / 1000.0f;
   float pulse = 120.0f + SDL_sinf(time * 4.0f) * 20.0f;
@@ -103,49 +206,33 @@ SDL_AppResult SDL_AppIterate(void* appstate)
   skPaint.setAntiAlias(true);
   skPaint.setColor(SkColorSetRGB(0, 229, 255));
 
-  SkCanvas* skCanvas = appSt->skSurface->getCanvas();
+  SkCanvas* skCanvas = appSt->getCanvas();
   skCanvas->clear(SkColors::kDkGray);
   skCanvas->drawCircle(
-      appSt->width / 2.0f, appSt->height / 2.0f, pulse, skPaint);
+      appSt->width() / 2.0f, appSt->height() / 2.0f, pulse, skPaint);
 
-  SDL_UpdateTexture(
-      appSt->sdlTexture, NULL, appSt->sdlSurface->pixels,
-      appSt->sdlSurface->pitch);
-
-  SDL_RenderClear(appSt->sdlRenderer);
-  SDL_RenderTexture(appSt->sdlRenderer, appSt->sdlTexture, NULL, NULL);
-  SDL_RenderPresent(appSt->sdlRenderer);
+  appSt->drawSurface();
 
   return SDL_APP_CONTINUE;
 }
 
-SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
+SDL_AppResult
+SDL_AppEvent(void* appstate, SDL_Event* event)
 {
-  if(!appstate) {
+  if(!appstate)
     return SDL_APP_FAILURE;
-  }
 
-  if(event->type == SDL_EVENT_QUIT) {
+  if(event->type == SDL_EVENT_QUIT)
     return SDL_APP_SUCCESS;
-  }
+
   return SDL_APP_CONTINUE;
 }
 
-void SDL_AppQuit(void* appstate, SDL_AppResult result)
+void
+SDL_AppQuit(void* appstate, SDL_AppResult result)
 {
   if(appstate) {
-    AppState* appSt = (AppState*) appstate;
-    appSt->skSurface.reset();
-
-    if(appSt->sdlTexture)
-      SDL_DestroyTexture(appSt->sdlTexture);
-    if(appSt->sdlSurface)
-      SDL_DestroySurface(appSt->sdlSurface);
-    if(appSt->sdlRenderer)
-      SDL_DestroyRenderer(appSt->sdlRenderer);
-    if(appSt->sdlWindow)
-      SDL_DestroyWindow(appSt->sdlWindow);
-
+    Fg_AppState* appSt = reinterpret_cast<Fg_AppState*>(appstate);
     delete appSt;
   }
 

@@ -1,0 +1,23 @@
+# Show tree only for current branch
+git log --pretty=format:"%h %ad %s" --date=short --graph --decorate --first-parent
+
+
+## git how to squash commits with store author
+
+# Commit with author: Create a new commit and manually specify the author:
+git commit --author="Name <email@example.com>" -m "Your commit message"
+
+# Multiple Authors: If you are squashing work from multiple people and want to credit everyone, it is common practice to add Co-authored-by: Name <email> lines to the end of the final commit message.
+
+# Correcting After the Fact: If you accidentally squashed and have the wrong author, you can fix it immediately with:
+git commit --amend --author="Correct Name <email@example.com>" --no-edit
+
+
+# To show both the Author Date and Committer Date:
+git log --pretty=fuller
+
+# как узнать коммит с каким попал заданный коммит в нашу ветку
+git log <commit-hash>..HEAD --ancestry-path --merges --oneline
+# Самый **первый** (самый нижний в выводе `oneline`, если он идет в хронологическом порядке, или воспользуйтесь `| tail -n 1`) и будет тем самым коммитом слияния, через который изменения попали в ветку.
+# `--ancestry-path` — фильтрует историю так, чтобы оставить только те коммиты, которые лежат напрямую между вашим коммитом и `HEAD` (отсекая параллельные ветвления).
+# `--merges` — оставляет в выдаче только коммиты слияния (`merge commits`).

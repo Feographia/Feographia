@@ -1,0 +1,27 @@
+How to shallow clone a specific commit with depth 1?
+https://stackoverflow.com/questions/31278902/how-to-shallow-clone-a-specific-commit-with-depth-1
+
+Starting with Git 2.49.0:
+
+git clone --depth 1 --revision <sha1> <url>
+
+
+Before Git 2.49.0:
+
+git init
+git remote add origin <url>
+git fetch --depth 1 origin <sha1>
+git checkout FETCH_HEAD
+
+
+# Как изменить самый первый коммит, разбив его по коммитам:
+git rebase -i --root
+# В редакторе edit для самого первого коммита
+git rm --cached -r .
+git add <needed files>
+git commit -m "FF commit for fixup"
+git add <needed оставшиеся files>
+git commit -m "Some message for normal commit"
+git rebase --continue
+git rebase -i --root
+# fixup для коммита "FF commit for fix"

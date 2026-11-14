@@ -63,6 +63,10 @@ class Fg_AppState
 
   sk_sp<SkSurface> m_skSurface;
 
+  SkiaSystemInterface system_interface;
+  Rml::FontEngineInterfaceDefault font_engine_interface;
+  SkiaRenderInterface render_interface;
+
 public:
   Fg_AppState(Pk, const char* title, int width, int height);
 

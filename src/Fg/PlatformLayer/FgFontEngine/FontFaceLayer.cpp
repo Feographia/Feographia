@@ -210,7 +210,7 @@ FontFaceLayer::PlaceAndRasterizeGlyph (
 
   if (m_effect
       && ! m_effect->GetGlyphMetrics (glyph_origin, glyph_dimensions, glyph))
-    return false;
+    return true;
 
   TextureBox box;
   box.origin = Rml::Vector2f (

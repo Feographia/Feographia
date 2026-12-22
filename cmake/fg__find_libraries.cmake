@@ -76,6 +76,7 @@ macro(fg__find_libraries)
     list(APPEND CMAKE_PREFIX_PATH ${LibCMaker_LIB_DIR}/GoogleTest_LibCMaker/cmake)
     find_package(GTest REQUIRED CONFIG)
     # list(PREPEND fg_link_libraries GTest::gtest_main)
+    # list(PREPEND fg_link_libraries GTest::gtest)
   endif()
 
   list(APPEND CMAKE_PREFIX_PATH ${LibCMaker_LIB_DIR}/ghc_filesystem_LibCMaker/cmake)
@@ -124,8 +125,8 @@ macro(fg__find_libraries)
   list(PREPEND fg_link_libraries litehtml)
 
   # For the convenience of development, for install all deps libraries.
-  # if(FALSE)
-  if(TRUE)
+  if(FALSE)
+  # if(TRUE)
     add_subdirectory(${PROJECT_SOURCE_DIR}/src/dummy)
     return()
   endif()

@@ -89,6 +89,8 @@ cmake_dependent_option(CMAKE_INTERPROCEDURAL_OPTIMIZATION
 # TODO:
 #-----------------------------------------------------------------------
 
+include(GNUInstallDirs)
+
 fg__project_settings()
 fg__compilers_flags()
 fg_print_system_info()
@@ -106,6 +108,10 @@ fg__compilers_warnings()
 add_subdirectory(
   "${CMAKE_CURRENT_LIST_DIR}/src"
   "${PROJECT_BINARY_DIR}/Feographia"
+)
+
+add_subdirectory(
+  "${CMAKE_CURRENT_LIST_DIR}/src/proba"
 )
 
 add_subdirectory(test)

@@ -1,0 +1,112 @@
+<rml>
+<head>
+	<link type="text/template" href="window.rml"/>
+	<title>Tree View</title>
+	<style>
+		body {
+			width: 700dp;
+			height: 675dp;
+			margin: auto;
+		}
+
+		/* Hide the window icon. */
+		div#title_bar div#icon {
+			display: none;
+		}
+
+		.main-layout {
+			display: flex;
+			flex-direction: row;
+			width: 100%;
+			height: 100%;
+			gap: 12dp;
+			box-sizing: border-box;
+		}
+
+		.left-pane {
+			width: 165dp;
+			height: 100%;
+			overflow-y: auto;
+			border: 1dp #888;
+			box-sizing: border-box;
+		}
+
+		.right-pane {
+			flex: 1;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+			gap: 8dp;
+			box-sizing: border-box;
+		}
+
+		div#content {
+			overflow: hidden;
+		}
+
+		#my_canvas {
+			display: block;
+			width: 100%;
+			height: 250dp;
+			border: 1dp #888;
+			box-sizing: border-box;
+		}
+
+		#html_view {
+			display: block;
+			width: 100%;
+			height: 140dp;
+			flex: 1;
+			overflow: hidden;
+			border: 1dp #888;
+			box-sizing: border-box;
+		}
+
+		spacer {
+			display: inline-block;
+		}
+		expand {
+			display: inline-block;
+			vertical-align: -3dp;
+			margin-right: 2dp;
+		}
+		tbody tr {
+			height: 1.5em;
+		}
+		tbody td {
+			padding-top: 0.1em;
+			height: 1.5em;
+			text-align: left;
+			white-space: nowrap;
+			overflow: hidden;
+		}
+	</style>
+</head>
+<body template="window">
+
+<div class="main-layout">
+	<div class="left-pane">
+		<table data-model="filebrowser">
+			<thead>
+				<tr><td style="margin-left: 10dp; margin-right: 10dp;"></td></tr>
+			</thead>
+			<tbody>
+				<tr data-for="file : files" data-if="file.visible">
+					<td>
+						<spacer data-style-width="25 * (1 - file.directory + file.depth) + 'dp'"/>
+						<expand data-if="file.directory" data-class-collapsed="file.collapsed" data-event-click="toggle_expand(it_index)"/>
+						{{ file.name }}
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<div class="right-pane">
+		<skia_canvas id="my_canvas" />
+		<litehtml id="html_view" />
+	</div>
+</div>
+
+</body>
+</rml>

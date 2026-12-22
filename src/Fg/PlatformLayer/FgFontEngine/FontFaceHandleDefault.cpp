@@ -369,13 +369,6 @@ FontFaceHandleDefault::GetOrShapeText (
                 m_base_layer, sg.key, new_glyph);
         }
 
-        if (m_layers.size() == 1 && ! m_layers[0].font_effect)
-        {
-          Rml::FontGlyph &mutable_glyph = m_glyphs.at (sg.key);
-          mutable_glyph.bitmap_owned_data.reset();
-          mutable_glyph.bitmap_data = nullptr;
-        }
-
         ++m_version;
       }
     }

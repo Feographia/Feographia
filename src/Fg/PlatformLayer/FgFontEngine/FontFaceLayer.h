@@ -123,7 +123,7 @@ private:
       FontTypes::GlyphKey key,
       const Rml::FontGlyph &glyph);
 
-  static constexpr int k_AtlasSize = 1'024;
+  static constexpr int k_AtlasSize = 2'048;
   // A 1px gap between glyphs to prevent filtering artifacts
   static constexpr int k_Padding = 1;
 
@@ -183,6 +183,7 @@ FontFaceLayer::GenerateGeometry (
 
   Rml::Mesh &mesh = mesh_list[box.texture_index].mesh;
   Rml::Vector2f snapped_pos = (position + box.origin).Round();
+
   Rml::MeshUtilities::GenerateQuad (
       mesh,
       snapped_pos,
